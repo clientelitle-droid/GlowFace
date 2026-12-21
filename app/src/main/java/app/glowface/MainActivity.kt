@@ -23,7 +23,7 @@ class MainActivity : Activity() {
     private lateinit var progress: ProgressBar
     private lateinit var status: TextView
     private val facebook = "https://m.facebook.com/"
-    // Meta retired messenger.com in April 2026; use the web inbox with a desktop browser identity.
+    // Keep the desktop identity: it is currently the route that exposes the web inbox.
     private val messenger = "https://www.facebook.com/messages/"
     private var currentUrl = facebook
     private lateinit var mobileUserAgent: String
@@ -80,11 +80,15 @@ class MainActivity : Activity() {
             domStorageEnabled = true
             databaseEnabled = true
             loadsImagesAutomatically = true
+            cacheMode = WebSettings.LOAD_DEFAULT
             allowFileAccess = false
             allowContentAccess = false
             javaScriptCanOpenWindowsAutomatically = false
             setSupportMultipleWindows(false)
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 23) {
+            web.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         }
         CookieManager.getInstance().apply {
             setAcceptCookie(true)
@@ -113,12 +117,13 @@ class MainActivity : Activity() {
 
             override fun onPageFinished(view: WebView, url: String) {
                 currentUrl = url
-                status.text = if (url.contains("/messages")) {
-                    "Mensajes · ajustes visuales activos"
+                val isMessenger = url.contains("/messages") || url.contains("messenger.com")
+                status.text = if (isMessenger) {
+                    "Messenger · tema oscuro"
                 } else {
                     "Facebook web · acceso sujeto a Meta"
                 }
-                if (url.contains("facebook.com")) applyMessengerTweaks(view)
+                if (isMessenger) applyMessengerTweaks(view) else removeMessengerTweaks(view)
             }
         }
         root.addView(web, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -143,13 +148,22 @@ class MainActivity : Activity() {
     private fun applyMessengerTweaks(view: WebView) {
         val script = """
             (function() {
-              var styleId = 'glowface-dark-style';
-              if (!document.getElementById(styleId)) {
-                var style = document.createElement('style');
+              var styleId = 'glowface-messenger-dark';
+              var css = [
+                ':root{color-scheme:dark!important;--web-wash:#18191a!important;--surface-background:#242526!important;--card-background:#242526!important;--comment-background:#3a3b3c!important;--popover-background:#242526!important;--primary-text:#e4e6eb!important;--secondary-text:#b0b3b8!important;--messenger-card-background:#242526!important;--chat-bubble-background:#3a3b3c!important;--chat-bubble-text:#e4e6eb!important}',
+                'html,body,#app,#mount_0_0,[role=main],[role=grid],[role=dialog]{background-color:#18191a!important;color:#e4e6eb!important;color-scheme:dark!important}',
+                '[role=main] [role=main], [role=main] [role=grid], [role=main] [role=dialog]{background-color:#242526!important;color:#e4e6eb!important}',
+                'input,textarea,[contenteditable=true]{background-color:#3a3b3c!important;color:#f1f1f5!important;border-color:#55565a!important;color-scheme:dark!important}',
+                'a{color:#c5aaff!important}',
+                '[style*="background-color: rgb(255, 255, 255)"],[style*="background: rgb(255, 255, 255)"]{background-color:#242526!important;color:#e4e6eb!important}'
+              ].join('');
+              var style = document.getElementById(styleId);
+              if (!style) {
+                style = document.createElement('style');
                 style.id = styleId;
-                style.textContent = 'html,body,[role=main]{background:#101116!important;color:#e8e8ed!important;color-scheme:dark!important} input,textarea,[contenteditable=true]{background:#202127!important;color:#f1f1f5!important;border-color:#454650!important} a{color:#b9a0ff!important}';
-                document.head.appendChild(style);
+                (document.head || document.documentElement).appendChild(style);
               }
+              style.textContent = css;
               var terms = ['open in app','open app','get the app','abrir en la app','abrir aplicación','abrir aplicacion','descargar facebook'];
               document.querySelectorAll('a,button,[role=button],[aria-label]').forEach(function(el) {
                 var t = ((el.innerText || '') + ' ' + (el.getAttribute('aria-label') || '')).trim().toLowerCase();
@@ -158,6 +172,13 @@ class MainActivity : Activity() {
             })();
         """.trimIndent()
         view.evaluateJavascript(script, null)
+    }
+
+    private fun removeMessengerTweaks(view: WebView) {
+        view.evaluateJavascript(
+            "var s=document.getElementById('glowface-messenger-dark');if(s)s.remove();",
+            null
+        )
     }
 
     private fun loadFacebook() {
