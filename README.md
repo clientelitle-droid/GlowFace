@@ -1,17 +1,17 @@
-# GlowFace
+# GlowFace + Glow Messenger
 
-Cliente Android ligero de acceso unificado a Facebook y Messenger.
+Dos aplicaciones Android independientes:
+- **GlowFace**: acceso web ligero a Facebook.
+- **Glow Messenger**: acceso web ligero e independiente a la bandeja de Messenger.
 
-## Estado
-Prototipo inicial (0.1.0). No es una aplicación oficial de Meta.
+No son aplicaciones oficiales de Meta. Usan los sitios oficiales dentro de WebView.
 
 ## Privacidad y límites
-- No integra anuncios propios, analítica ni SDK de seguimiento de terceros.
-- No ejecuta servicios en segundo plano ni bots propios.
-- Utiliza los sitios oficiales de Facebook y Messenger dentro de WebView.
-- Meta sigue controlando sus servicios, cookies, anuncios y recopilación de datos. Este cliente no puede impedirlo.
-- Las funciones de llamadas, notificaciones push y algunas formas de autenticación pueden no estar disponibles en WebView.
+- No incorporan anuncios propios, analítica ni SDK de seguimiento de terceros.
+- No ejecutan servicios en segundo plano ni bots propios.
+- Meta sigue controlando sus servicios, cookies, anuncios y recopilación de datos.
+- Algunas funciones, como llamadas y notificaciones push, pueden no estar disponibles en WebView.
 - No se eluden controles de acceso ni mecanismos de seguridad de Meta.
 
 ## Compilar
-El workflow de GitHub Actions genera un APK debug en cada push y ejecución manual.
+GitHub Actions genera dos APK separados en cada push o ejecución manual: `GlowFace-debug` y `GlowMessenger-debug`.
