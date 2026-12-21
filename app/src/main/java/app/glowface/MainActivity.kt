@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.content.Intent
@@ -23,14 +24,13 @@ class MainActivity : Activity() {
     private lateinit var progress: ProgressBar
     private lateinit var status: TextView
     private val facebook = "https://m.facebook.com/"
-    private val messenger = "https://www.facebook.com/messages/"
+    private val messenger = "https://m.facebook.com/messages/"
     private var currentUrl = facebook
     private lateinit var mobileUserAgent: String
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        CookieManager.getInstance().setAcceptCookie(true)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -50,7 +50,7 @@ class MainActivity : Activity() {
         }
         header.addView(brand, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         header.addView(navButton("Facebook") { loadFacebook() })
-        header.addView(navButton("Chats") { loadChats() })
+        header.addView(navButton("Messenger") { loadChats() })
         root.addView(header)
 
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -68,16 +68,27 @@ class MainActivity : Activity() {
         root.addView(status)
 
         web = WebView(this)
+        // Remove Android WebView markers that cause some sites to show an unsupported-browser/install page.
         mobileUserAgent = web.settings.userAgentString
-        web.settings.javaScriptEnabled = true
-        web.settings.domStorageEnabled = true
-        web.settings.loadsImagesAutomatically = true
-        web.settings.allowFileAccess = false
-        web.settings.allowContentAccess = false
-        web.settings.javaScriptCanOpenWindowsAutomatically = false
-        web.settings.setSupportMultipleWindows(false)
-        web.settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
-        CookieManager.getInstance().setAcceptThirdPartyCookies(web, false)
+            .replace("; wv", "")
+            .replace("Version/4.0 ", "")
+        web.settings.apply {
+            userAgentString = mobileUserAgent
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            databaseEnabled = true
+            loadsImagesAutomatically = true
+            allowFileAccess = false
+            allowContentAccess = false
+            javaScriptCanOpenWindowsAutomatically = false
+            setSupportMultipleWindows(false)
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        }
+        CookieManager.getInstance().apply {
+            setAcceptCookie(true)
+            // Meta's sign-in and inbox flows may require cross-site cookies.
+            setAcceptThirdPartyCookies(web, true)
+        }
         web.webChromeClient = object : WebChromeClient() {
             override fun onProgressChanged(view: WebView?, newProgress: Int) {
                 progress.progress = newProgress
@@ -90,7 +101,8 @@ class MainActivity : Activity() {
                 val host = uri.host?.lowercase() ?: return true
                 val allowed = host == "facebook.com" || host.endsWith(".facebook.com") ||
                     host == "messenger.com" || host.endsWith(".messenger.com") ||
-                    host == "fbcdn.net" || host.endsWith(".fbcdn.net")
+                    host == "fbcdn.net" || host.endsWith(".fbcdn.net") ||
+                    host == "fbsbx.com" || host.endsWith(".fbsbx.com")
                 if (allowed) return false
                 return try {
                     startActivity(Intent(Intent.ACTION_VIEW, uri))
@@ -100,7 +112,7 @@ class MainActivity : Activity() {
 
             override fun onPageFinished(view: WebView, url: String) {
                 currentUrl = url
-                status.text = "Sitio oficial · Meta puede recopilar datos y mostrar anuncios"
+                status.text = "Sitio oficial · Meta controla el acceso, las cookies y los anuncios"
             }
         }
         root.addView(web, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -123,8 +135,8 @@ class MainActivity : Activity() {
     }
 
     private fun loadChats() {
-        // Use Facebook full web inbox instead of the mobile Messenger-install promotion route.
-        web.settings.userAgentString = mobileUserAgent.replace(" Mobile", "")
+        // Keep the same mobile browser identity; the old desktop-UA switch triggered Meta's app promotion.
+        web.settings.userAgentString = mobileUserAgent
         load(messenger)
     }
 
