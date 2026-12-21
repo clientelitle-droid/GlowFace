@@ -23,7 +23,7 @@ class MainActivity : Activity() {
     private lateinit var progress: ProgressBar
     private lateinit var status: TextView
     private val facebook = "https://m.facebook.com/"
-    private val messenger = "https://www.messenger.com/"
+    private val messenger = "https://m.facebook.com/messages/"
     private var currentUrl = facebook
 
     @SuppressLint("SetJavaScriptEnabled")
