@@ -40,7 +40,7 @@ class MainActivity : Activity() {
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(8, 4, 8, 4)
+            setPadding(6, 2, 6, 2)
             setBackgroundColor(0xFF211638.toInt())
         }
         val brand = TextView(this).apply {
@@ -134,38 +134,43 @@ class MainActivity : Activity() {
     private fun navButton(label: String, action: () -> Unit) = Button(this).apply {
         text = label
         isAllCaps = false
-        textSize = 12f
+        textSize = 10f
         setTextColor(0xFFFFFFFF.toInt())
         setBackgroundColor(0xFF6D45B5.toInt())
-        setPadding(7, 1, 7, 1)
+        setPadding(5, 0, 5, 0)
         minHeight = 0
-        minimumHeight = 32
+        minimumHeight = 27
         minWidth = 0
         minimumWidth = 0
         setOnClickListener { action() }
     }
 
     private fun applyMessengerTweaks(view: WebView) {
+        // CSS persistente: también alcanza los paneles y mensajes que Messenger
+        // incorpora después de cargar la página, sin recorrer el DOM repetidamente.
         val script = """
             (function() {
-              var styleId = 'glowface-messenger-dark';
+              var id = 'glowface-messenger-dark';
               var css = [
-                ':root{color-scheme:dark!important;--web-wash:#18191a!important;--surface-background:#242526!important;--card-background:#242526!important;--comment-background:#3a3b3c!important;--popover-background:#242526!important;--primary-text:#e4e6eb!important;--secondary-text:#b0b3b8!important;--messenger-card-background:#242526!important;--chat-bubble-background:#3a3b3c!important;--chat-bubble-text:#e4e6eb!important}',
-                'html,body,#app,#mount_0_0,[role=main],[role=grid],[role=dialog]{background-color:#18191a!important;color:#e4e6eb!important;color-scheme:dark!important}',
-                '[role=main] [role=main], [role=main] [role=grid], [role=main] [role=dialog]{background-color:#242526!important;color:#e4e6eb!important}',
-                'input,textarea,[contenteditable=true]{background-color:#3a3b3c!important;color:#f1f1f5!important;border-color:#55565a!important;color-scheme:dark!important}',
+                ':root{color-scheme:dark!important;--web-wash:#18191a!important;--surface-background:#18191a!important;--card-background:#242526!important;--card-background-flat:#242526!important;--comment-background:#3a3b3c!important;--popover-background:#242526!important;--primary-text:#e4e6eb!important;--secondary-text:#b0b3b8!important;--primary-button-background:#0866ff!important;--messenger-card-background:#242526!important;--chat-bubble-background:#3a3b3c!important;--chat-bubble-text:#e4e6eb!important}',
+                'html,body,#app,#root,#mount_0_0,[role=main],[role=application],[role=grid],[role=dialog],[role=complementary]{background:#18191a!important;color:#e4e6eb!important;color-scheme:dark!important}',
+                '[role=main] [role=main],[role=main] [role=grid],[role=main] [role=dialog],[role=gridcell],[data-pagelet]{background-color:#242526!important;color:#e4e6eb!important}',
+                '[role=main] [role=main] [role=main]{background-color:#18191a!important}',
+                'input,textarea,[contenteditable=true],[role=textbox]{background-color:#3a3b3c!important;color:#f1f1f5!important;border-color:#55565a!important;color-scheme:dark!important}',
                 'a{color:#c5aaff!important}',
-                '[style*="background-color: rgb(255, 255, 255)"],[style*="background: rgb(255, 255, 255)"]{background-color:#242526!important;color:#e4e6eb!important}'
+                '[style*="background-color: rgb(255, 255, 255)"],[style*="background: rgb(255, 255, 255)"],[style*="background-color: rgb(255,255,255)"],[style*="background: rgb(255,255,255)"]{background-color:#242526!important;color:#e4e6eb!important}',
+                '[style*="background-color: white"],[style*="background: white"]{background-color:#242526!important;color:#e4e6eb!important}',
+                '[style*="color: rgb(5, 5, 5)"],[style*="color: rgb(0, 0, 0)"]{color:#e4e6eb!important}'
               ].join('');
-              var style = document.getElementById(styleId);
+              var style = document.getElementById(id);
               if (!style) {
                 style = document.createElement('style');
-                style.id = styleId;
+                style.id = id;
                 (document.head || document.documentElement).appendChild(style);
               }
-              style.textContent = css;
+              if (style.textContent !== css) style.textContent = css;
               var terms = ['open in app','open app','get the app','abrir en la app','abrir aplicación','abrir aplicacion','descargar facebook'];
-              document.querySelectorAll('a,button,[role=button],[aria-label]').forEach(function(el) {
+              document.querySelectorAll('a,button,[role=button]').forEach(function(el) {
                 var t = ((el.innerText || '') + ' ' + (el.getAttribute('aria-label') || '')).trim().toLowerCase();
                 if (t && terms.some(function(x){ return t.indexOf(x) !== -1; })) el.style.setProperty('display','none','important');
               });
