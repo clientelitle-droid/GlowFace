@@ -23,10 +23,11 @@ class MainActivity : Activity() {
     private lateinit var progress: ProgressBar
     private lateinit var status: TextView
     private val facebook = "https://m.facebook.com/"
-    // The lightweight/basic inbox avoids the standard mobile page's repeated app-install handoff on some devices.
-    private val messenger = "https://mbasic.facebook.com/messages/"
+    // Meta retired messenger.com in April 2026; use the web inbox with a desktop browser identity.
+    private val messenger = "https://www.facebook.com/messages/"
     private var currentUrl = facebook
     private lateinit var mobileUserAgent: String
+    private val desktopUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -73,6 +74,8 @@ class MainActivity : Activity() {
             .replace("Version/4.0 ", "")
         web.settings.apply {
             userAgentString = mobileUserAgent
+            useWideViewPort = true
+            loadWithOverviewMode = true
             javaScriptEnabled = true
             domStorageEnabled = true
             databaseEnabled = true
@@ -110,10 +113,10 @@ class MainActivity : Activity() {
 
             override fun onPageFinished(view: WebView, url: String) {
                 currentUrl = url
-                status.text = if (url.contains("mbasic.facebook.com")) {
-                    "Messenger web básico · acceso sujeto a Meta"
+                status.text = if (url.contains("/messages")) {
+                    "Bandeja web de mensajes · vista de escritorio"
                 } else {
-                    "Sitio oficial · Meta controla el acceso y los avisos"
+                    "Facebook web · acceso sujeto a Meta"
                 }
             }
         }
@@ -137,7 +140,9 @@ class MainActivity : Activity() {
     }
 
     private fun loadChats() {
-        web.settings.userAgentString = mobileUserAgent
+        web.settings.userAgentString = desktopUserAgent
+        web.settings.useWideViewPort = true
+        web.settings.loadWithOverviewMode = true
         load(messenger)
     }
 
