@@ -40,14 +40,14 @@ class MainActivity : Activity() {
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(12, 10, 12, 10)
+            setPadding(8, 4, 8, 4)
             setBackgroundColor(0xFF211638.toInt())
         }
         val brand = TextView(this).apply {
             text = "GlowFace"
-            textSize = 20f
+            textSize = 17f
             setTextColor(0xFFFFFFFF.toInt())
-            setPadding(4, 0, 12, 0)
+            setPadding(3, 0, 6, 0)
         }
         header.addView(brand, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         header.addView(navButton("Facebook") { loadFacebook() })
@@ -58,13 +58,13 @@ class MainActivity : Activity() {
             max = 100
             visibility = View.GONE
         }
-        root.addView(progress, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 3))
+        root.addView(progress, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 2))
 
         status = TextView(this).apply {
             text = "Conectando de forma segura…"
-            textSize = 12f
+            textSize = 10f
             setTextColor(0xFFBDB4D0.toInt())
-            setPadding(12, 5, 12, 5)
+            setPadding(8, 2, 8, 2)
         }
         root.addView(status)
 
@@ -114,10 +114,11 @@ class MainActivity : Activity() {
             override fun onPageFinished(view: WebView, url: String) {
                 currentUrl = url
                 status.text = if (url.contains("/messages")) {
-                    "Bandeja web de mensajes · vista de escritorio"
+                    "Mensajes · ajustes visuales activos"
                 } else {
                     "Facebook web · acceso sujeto a Meta"
                 }
+                if (url.contains("facebook.com")) applyMessengerTweaks(view)
             }
         }
         root.addView(web, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -131,7 +132,32 @@ class MainActivity : Activity() {
         textSize = 12f
         setTextColor(0xFFFFFFFF.toInt())
         setBackgroundColor(0xFF6D45B5.toInt())
+        setPadding(7, 1, 7, 1)
+        minHeight = 0
+        minimumHeight = 32
+        minWidth = 0
+        minimumWidth = 0
         setOnClickListener { action() }
+    }
+
+    private fun applyMessengerTweaks(view: WebView) {
+        val script = """
+            (function() {
+              var styleId = 'glowface-dark-style';
+              if (!document.getElementById(styleId)) {
+                var style = document.createElement('style');
+                style.id = styleId;
+                style.textContent = 'html,body,[role=main]{background:#101116!important;color:#e8e8ed!important;color-scheme:dark!important} input,textarea,[contenteditable=true]{background:#202127!important;color:#f1f1f5!important;border-color:#454650!important} a{color:#b9a0ff!important}';
+                document.head.appendChild(style);
+              }
+              var terms = ['open in app','open app','get the app','abrir en la app','abrir aplicación','abrir aplicacion','descargar facebook'];
+              document.querySelectorAll('a,button,[role=button],[aria-label]').forEach(function(el) {
+                var t = ((el.innerText || '') + ' ' + (el.getAttribute('aria-label') || '')).trim().toLowerCase();
+                if (t && terms.some(function(x){ return t.indexOf(x) !== -1; })) el.style.setProperty('display','none','important');
+              });
+            })();
+        """.trimIndent()
+        view.evaluateJavascript(script, null)
     }
 
     private fun loadFacebook() {
