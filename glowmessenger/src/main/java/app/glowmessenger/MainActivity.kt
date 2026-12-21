@@ -153,13 +153,13 @@ class MainActivity : Activity() {
               function hidePrompts() {
                 document.querySelectorAll('a,button,[role=button],[role=link]').forEach(function(el) {
                   var t = ((el.innerText || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.getAttribute('title') || '')).trim().toLowerCase();
-                  if (t && terms.some(function(x){ return t.indexOf(x) !== -1; })) el.style.setProperty('display','none','important');
+                  if (t && terms.some(function(x){ return t.indexOf(x) !== -1; }) && el.style.display !== 'none') el.style.setProperty('display','none','important');
                 });
               }
               hidePrompts();
               if (!window.__glowMessengerObserver) {
                 window.__glowMessengerObserver = new MutationObserver(hidePrompts);
-                window.__glowMessengerObserver.observe(document.documentElement, {childList:true,subtree:true,attributes:true});
+                window.__glowMessengerObserver.observe(document.documentElement, {childList:true,subtree:true});
               }
             })();
         """.trimIndent()
