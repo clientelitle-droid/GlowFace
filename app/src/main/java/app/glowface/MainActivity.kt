@@ -23,7 +23,7 @@ class MainActivity : Activity() {
     private lateinit var progress: ProgressBar
     private lateinit var status: TextView
     private val facebook = "https://m.facebook.com/"
-    private val mobileUserAgent by lazy { WebView(this).settings.userAgentString.replace("; wv", "").replace("Version/4.0 ", "") }
+    private lateinit var mobileUserAgent: String
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,6 +63,7 @@ class MainActivity : Activity() {
         root.addView(status)
 
         web = WebView(this)
+        mobileUserAgent = web.settings.userAgentString.replace("; wv", "").replace("Version/4.0 ", "")
         web.settings.apply {
             userAgentString = mobileUserAgent
             useWideViewPort = true
@@ -134,7 +135,7 @@ class MainActivity : Activity() {
               function hidePrompts() {
                 document.querySelectorAll('a,button,[role=button],[role=link]').forEach(function(el) {
                   var t = ((el.innerText || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.getAttribute('title') || '')).trim().toLowerCase();
-                  if (t && terms.some(function(x){ return t.indexOf(x) !== -1; })) {
+                  if (t && terms.some(function(x){ return t.indexOf(x) !== -1; }) && el.style.display !== 'none') {
                     el.style.setProperty('display','none','important');
                     el.setAttribute('aria-hidden','true');
                   }
@@ -143,7 +144,7 @@ class MainActivity : Activity() {
               hidePrompts();
               if (!window.__glowFacePromptObserver) {
                 window.__glowFacePromptObserver = new MutationObserver(hidePrompts);
-                window.__glowFacePromptObserver.observe(document.documentElement, {childList:true,subtree:true,attributes:true});
+                window.__glowFacePromptObserver.observe(document.documentElement, {childList:true,subtree:true});
               }
             })();
         """.trimIndent()
