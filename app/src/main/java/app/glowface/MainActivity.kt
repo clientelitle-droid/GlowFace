@@ -23,8 +23,9 @@ class MainActivity : Activity() {
     private lateinit var progress: ProgressBar
     private lateinit var status: TextView
     private val facebook = "https://m.facebook.com/"
-    private val messenger = "https://m.facebook.com/messages/"
+    private val messenger = "https://www.facebook.com/messages/"
     private var currentUrl = facebook
+    private lateinit var mobileUserAgent: String
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,8 +49,8 @@ class MainActivity : Activity() {
             setPadding(4, 0, 12, 0)
         }
         header.addView(brand, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        header.addView(navButton("Facebook") { load(facebook) })
-        header.addView(navButton("Chats") { load(messenger) })
+        header.addView(navButton("Facebook") { loadFacebook() })
+        header.addView(navButton("Chats") { loadChats() })
         root.addView(header)
 
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -67,6 +68,7 @@ class MainActivity : Activity() {
         root.addView(status)
 
         web = WebView(this)
+        mobileUserAgent = web.settings.userAgentString
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.loadsImagesAutomatically = true
@@ -113,6 +115,17 @@ class MainActivity : Activity() {
         setTextColor(0xFFFFFFFF.toInt())
         setBackgroundColor(0xFF6D45B5.toInt())
         setOnClickListener { action() }
+    }
+
+    private fun loadFacebook() {
+        web.settings.userAgentString = mobileUserAgent
+        load(facebook)
+    }
+
+    private fun loadChats() {
+        // Use Facebook full web inbox instead of the mobile Messenger-install promotion route.
+        web.settings.userAgentString = mobileUserAgent.replace(" Mobile", "")
+        load(messenger)
     }
 
     private fun load(url: String) {
