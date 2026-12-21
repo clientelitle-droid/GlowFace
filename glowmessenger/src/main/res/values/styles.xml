@@ -1,0 +1,9 @@
+<resources>
+    <style name="MessengerTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#8B5CF6</item>
+        <item name="android:navigationBarColor">#10131B</item>
+        <item name="android:statusBarColor">#191D2B</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
