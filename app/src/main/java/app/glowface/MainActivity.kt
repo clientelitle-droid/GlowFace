@@ -13,7 +13,6 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.content.Intent
-import android.net.Uri
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -24,7 +23,8 @@ class MainActivity : Activity() {
     private lateinit var progress: ProgressBar
     private lateinit var status: TextView
     private val facebook = "https://m.facebook.com/"
-    private val messenger = "https://m.facebook.com/messages/"
+    // The lightweight/basic inbox avoids the standard mobile page's repeated app-install handoff on some devices.
+    private val messenger = "https://mbasic.facebook.com/messages/"
     private var currentUrl = facebook
     private lateinit var mobileUserAgent: String
 
@@ -68,7 +68,6 @@ class MainActivity : Activity() {
         root.addView(status)
 
         web = WebView(this)
-        // Remove Android WebView markers that cause some sites to show an unsupported-browser/install page.
         mobileUserAgent = web.settings.userAgentString
             .replace("; wv", "")
             .replace("Version/4.0 ", "")
@@ -86,7 +85,6 @@ class MainActivity : Activity() {
         }
         CookieManager.getInstance().apply {
             setAcceptCookie(true)
-            // Meta's sign-in and inbox flows may require cross-site cookies.
             setAcceptThirdPartyCookies(web, true)
         }
         web.webChromeClient = object : WebChromeClient() {
@@ -112,7 +110,11 @@ class MainActivity : Activity() {
 
             override fun onPageFinished(view: WebView, url: String) {
                 currentUrl = url
-                status.text = "Sitio oficial · Meta controla el acceso, las cookies y los anuncios"
+                status.text = if (url.contains("mbasic.facebook.com")) {
+                    "Messenger web básico · acceso sujeto a Meta"
+                } else {
+                    "Sitio oficial · Meta controla el acceso y los avisos"
+                }
             }
         }
         root.addView(web, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -135,7 +137,6 @@ class MainActivity : Activity() {
     }
 
     private fun loadChats() {
-        // Keep the same mobile browser identity; the old desktop-UA switch triggered Meta's app promotion.
         web.settings.userAgentString = mobileUserAgent
         load(messenger)
     }
